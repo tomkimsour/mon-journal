@@ -1,0 +1,47 @@
+{
+  "week": "2026-W48",
+  "headline": "This week robots failed people in two ways: they did not listen, and they did not keep up. Policies that ace fixed instructions ignored a changed or reassigned request, and policies that are accurate in a paused world missed when the clock kept running.",
+  "summary": "The week had three snapshots: 23, 25 and 26 November. Two themes appeared on every day. First, instruction following is much weaker than task success suggests. Ten checkpoints followed a reassigned target less often than an instruction-blind chooser, an instruction shortcut inside π0.5 overrode grounding that already tracked the moved object, and 13 VLA configurations followed a mid-task change of target 1.6% of the time. Second, timing became part of correctness. Dynamic and clock-running benchmarks put every evaluated policy below 20% or 8.3% temporal success, and a person stepping into the workspace became something an agent's interrupt has to catch. Agent harnesses that improve from their own execution logs recurred all week, with a growing insistence that each change be confirmed by a check the improver cannot game: full-task validation, a physics run, a sealed judge or a human-aligned checker. Social perception shifted toward measured cues such as microphone direction and gaze shifts, and toward scoring when a model should wait or abstain. World models became more practical by changing what they predict and how planners query them, not by producing better video. Single-day items worth keeping include deterministic ROS 2 simulation (23 November), depth coverage mattering more than depth noise and SLAM that is confident while lost in the dark (both 26 November).",
+  "trends": [
+    {
+      "title": "High task success hides policies that do not follow what the person asked, especially when the request changes",
+      "body": "On 23 November, ManipScope found ten of twelve checkpoints followed every reassigned instruction on 3.9% of states, below 16% for an instruction-blind chooser, and LDS raised grounding rate by 42.9 points with an auxiliary decodability loss. On 25 November, Pathway-Separated Guidance traced the failure to an instruction-to-action shortcut in VLAs and raised target-reaching from 22.0% to 52.6% without training. On 26 November, DTU-Bench showed 13 VLA configurations dropping from 95.8% to 1.6% when the target changes mid-task, and Wormhole fixed it by moving the robot back to an approach state rather than retraining. A robot that will take requests from people needs reassignment and interruption tests, not just success rate.",
+      "paper_ids": ["2611.27305", "2611.27401", "2611.32206", "2611.34538", "2611.34280"]
+    },
+    {
+      "title": "Timing is now part of correctness: policies are tested with the clock running, and stale plans around people are a safety issue",
+      "body": "On 23 November, RoboDyna kept the world moving during inference and found every policy below 20% on dynamic tasks, Tripwire let an agent write an interrupt that raised safety from 61.3% to 81.3% when a person intervened, and staleness deadlines limited how long a robot follows a plan while an onboard LLM reasons. On 25 November, RoboClock's best method met time constraints on 8.3% of easy tasks, and FoveaWAM reached 82.1% on OnTimeBench by predicting only what it needs. On 26 November, AIRIS penalized social decisions made before the evidence arrived. Run evaluations with the environment clock advancing during inference and give each slow component an age limit.",
+      "paper_ids": ["2611.26969", "2611.27182", "2611.26858", "2611.32233", "2611.31705", "2611.34347"]
+    },
+    {
+      "title": "Agent harnesses improve from their own execution logs, and the ones that work confirm each change with a check the agent cannot game",
+      "body": "On 23 November, EvoTER kept a skill revision only if it raised full-task success in fresh sessions, lifting real long-horizon success from 20% to 80-100%. On 25 November, RESET verified a reconstructed world before evolving skill code that succeeded in 80% of 280 real trials, EvoMisty verified each capability on a physical social robot, and a Go2 study showed a paper in context made controllers worse under physics (2 of 8 against 7 of 8) while a kinematic simulator could not tell. On 26 November, SEEK raised success from 19.7% to 48.0% over ten attempts, a 470,000-rollout study found harness design alone shifts success by tens of points, SealedLoop caught a classifier accepting 65 of 196 failures, and PROVE found simulator predicates agree with humans on only 69.09% of rollouts. Keep one evaluator outside every improvement loop.",
+      "paper_ids": ["2611.27797", "2611.31894", "2611.31341", "2611.32381", "2611.33915", "2611.34778", "2611.33794", "2611.33733"]
+    },
+    {
+      "title": "Social perception is moving from VLM guesses to measured cues, with waiting and abstaining scored as correct outputs",
+      "body": "On 23 November, a home autism study found three voice markers of engagement shared by children and caregivers, with children varying more. On 25 November, BEARING raised speaker accuracy from 54% to 74% by mapping microphone direction into the image, Gaze World Model detected gaze shifts about 10 points better including on ChildPlay, and NOBODY showed VLMs mention people in empty scenes four times as often as humans do. On 26 November, HumblePRM rewarded abstention on ambiguous images and LUDIUS found models weakest when reasoning about what a household member saw or heard earlier. For robots serving children and older adults, feed the language model measured signals and let it say 'not sure'.",
+      "paper_ids": ["2611.26810", "2611.31735", "2611.31836", "2611.31714", "2611.33452", "2611.34328"]
+    },
+    {
+      "title": "World models become usable by changing what they predict and how planners query them, not by rendering better video",
+      "body": "On 23 November, a round-trip action check stopped planners from exploiting latent world models at 0.2-3.1% extra planning time, and Skill-JEPA lifted 80-step success from 42% to 62% by aligning the action space with the planner. On 25 November, six world-action models skipped frame rendering at run time, with G0.7 at 60 ms per 16-step chunk. On 26 November, WorldReforge showed pretrained models barely beat copying the first frame off the happy path until trained on perturbed grasps, and WAtcher cut hazardous trials from 27.0% to 10.8%. If latency or failure prediction ruled out world models for you, re-test the skip-rendering and failure-trained variants.",
+      "paper_ids": ["2611.27124", "2611.26825", "2611.31822", "2611.33925", "2611.34124"]
+    }
+  ],
+  "top_papers": [
+    {"id": "2611.34538", "why": "Puts a number on the interaction every talking robot will face, a user changing the request mid-task, and shows near-total failure (95.8% to 1.6%) plus a simple controller fix."},
+    {"id": "2611.27305", "why": "A cheap, copyable protocol (reassign the target on identical states) that shows whether a policy listens. Most checkpoints tested did worse than ignoring language."},
+    {"id": "2611.27182", "why": "A training-free interrupt an agent writes for each policy call, so a person stepping into the workspace gets a reaction instead of waiting for the call to finish."},
+    {"id": "2611.31735", "why": "Shows a microphone array beside the camera beats asking a VLM who is speaking, by 20 points. A practical upgrade for robots in families and classrooms."},
+    {"id": "2611.31925", "why": "Learns when a robot should ask its human for help and evaluates by user expertise in a physical study, the per-group reporting HRI work needs."},
+    {"id": "2611.33794", "why": "Gives any data flywheel or self-improvement loop a way to confirm that a new policy is actually better, with a judge kept outside the loop."},
+    {"id": "2611.34328", "why": "Builds social-psychology skills into week-long household scenarios, testing the social judgment a home or care robot needs rather than recognition alone."},
+    {"id": "2611.26676", "why": "Deterministic, faster simulation of existing ROS 2 applications without code changes, which directly addresses flaky integration tests."}
+  ],
+  "next_week": [
+    "Add two scripted tests to the manipulation evaluation: reassign the target on an identical initial state, and change the target mid-execution. Report the switch rate and any disturbed objects.",
+    "Rerun one simulated evaluation with the environment clock advancing during inference and count how many episode outcomes flip relative to the paused run.",
+    "Mount a microphone array next to the head camera and log direction-of-arrival next to the VLM's speaker guess during lab sessions, to measure how often they disagree."
+  ]
+}
