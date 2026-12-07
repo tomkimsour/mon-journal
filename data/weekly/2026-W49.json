@@ -1,0 +1,47 @@
+{
+  "week": "2026-W49",
+  "headline": "The policy became one part of a larger loop: agents fix it offline, verifiers check its samples, and human corrections retrain specific parts of it. Success rate still does not show whether it did what the person meant.",
+  "summary": "The week had one snapshot, 4 December, with 246 matched papers, so these trends come from a single large listing rather than from repetition across days. Five themes were strong enough to keep. Coding agents improved policies away from the robot, by curating demo generators, searching corrections in simulation, or post-training on deployment rollouts. Frozen VLAs were wrapped with verifiers that pick among candidate actions using touch, physics or the policy's own internals. Human interventions and failed rollouts were treated as structured signals rather than as extra demos. World-action models used future prediction to teach the policy what to look at, and several papers showed latency and perception rate decide success on moving objects. For HRI, the week's main warning was that task success hides instruction fidelity and human-like attention: models mistook a person's hand for their gaze target, and policies reached goals while ignoring execution details. The 7 December listing continued the agent and runtime-monitor threads, so they look durable rather than one-day spikes.",
+  "trends": [
+    {
+      "title": "Agents improve robot policies offline and from deployment logs instead of driving the robot every step",
+      "body": "On 4 December, a coding agent rewrote demo-generating code until single-task success rose from 34.5% to 98.0% (Agentic Data Curation), Agentic Hill Climbing searched corrections in a simulator and distilled them into the policy, PAT used a local orchestrator to teach its own VLA, and evidence-grounded diagnosis cut reports with unsupported causes. LoopEngine post-trained a generalist policy from mixed successes and failures using only binary outcomes, and SnowBall carried past executions forward as reusable experience for a frozen VLM. Use agents as data and debugging engineers, and keep the deployed controller real-time.",
+      "paper_ids": ["2612.06252", "2612.05579", "2612.04896", "2612.05648", "2612.06147", "2612.05284"]
+    },
+    {
+      "title": "Frozen VLAs are wrapped with verifiers that choose among candidate actions instead of executing the first sample",
+      "body": "On 4 December, TACMI re-ranked insertion actions with a tactile nearest-neighbour memory and lifted unseen-shape success from 18.8% to 75.0%. CASC read the VLM's key-value cache to forecast safety failures, Pass-Critic labeled chunks as progressing, premature, redundant or infeasible, SimWorld as Policy scored perturbed proposals in a reconstructed physics scene, and introspective features predicted failure from attention and hidden-state dynamics. Splicing recombined sampled paths with no retraining. Budget extra samples and a verifier into your latency envelope. This is the cheapest way to add a sensor the VLA never saw.",
+      "paper_ids": ["2612.05625", "2612.04466", "2612.05317", "2612.04911", "2612.06308", "2612.06076"]
+    },
+    {
+      "title": "Task success hides whether a robot did what the person meant or attended where a person would",
+      "body": "On 4 December, HuGEM showed humanoid policies reaching goals while following execution details such as hand choice less reliably, a gaze study found models picking a person's hand as the gaze target in up to 63% of photographs where humans did so in 0.7% of judgments, and RoboLINE made turning toward a live speaker part of the navigation output. EgoPVA found most open VLMs fail to beat a trivial baseline at spotting moments of precise visual attention, and AudioAgentBench showed voice-agent errors cascading up to 3.15x. For robots that work with people of different ages and cultures, report instruction fidelity, attention timing and agreement with human judgment separately from success.",
+      "paper_ids": ["2612.05026", "2612.04780", "2612.06297", "2612.04747", "2612.04598", "2612.05833"]
+    },
+    {
+      "title": "Human interventions and failed rollouts are used as structured signals, not replayed as extra demos",
+      "body": "On 4 December, DC-HIL used each takeover to supervise a residual, devalue the actions before it and bound correction size, and beat a baseline replaying the same interventions. DexTacHIL-RL gave operator and policy a shared progress coordinate and raised success from 43% to 90% with touch, REMA discounted uninformative failures and cut intervention rate from 60.8% to 29.9%, and RoboIntervene learned when to step in from 12,230 correction trajectories. If you collect interventions, log what was corrected and when, not only the corrected trajectory.",
+      "paper_ids": ["2612.05206", "2612.05756", "2612.05844", "2612.05133", "2612.05265"]
+    },
+    {
+      "title": "World-action models use the future to teach perception, and speed decides success on moving targets",
+      "body": "On 4 December, FWC-WAM used future world changes only at training time to steer the policy's attention and reported a 53.6% relative gain over FastWAM on LIBERO-Plus. MinSu-WAM argued reconstruction objectives inflate action variance and ran decoder-free at 248 Hz. 0-Flow reused flow vectors to save 55.4% of inference time, and CLOSURE-VLA narrowed most visual positions for a 1.34x full-policy speedup at near-dense success. PEACH showed in simulation that explicit object-motion features and high-rate vision reach 86.9% conveyor grasping against 15.0% for the best baseline. A controlled SmolVLA study warned that such comparisons flip depending on whether steps or compute are held equal. The 7 December listing pushed the same way with frozen-feature action regression.",
+      "paper_ids": ["2612.05117", "2612.05187", "2612.04832", "2612.05230", "2612.05027", "2612.05650"]
+    }
+  ],
+  "top_papers": [
+    {"id": "2612.04780", "why": "Any robot doing joint attention or handovers may rely on a gaze model that mistakes the person's hand for the target, and standard benchmarks do not catch it. The paper releases human data and a hand-bias test."},
+    {"id": "2612.06297", "why": "Treats turning toward whoever is speaking as a learned navigation output, a building block for robots moving through groups of people."},
+    {"id": "2612.05026", "why": "Pairs every humanoid demo with a goal-level and an execution-level instruction, so you can test whether a policy follows how a person asked, not only what."},
+    {"id": "2612.05635", "why": "Gives a checkable rule for where to spend demonstrations: most failures happen between contacts, and coverage at contact onsets predicts success better than dataset size."},
+    {"id": "2612.06252", "why": "Shows sim-trained policies lagging their scripted teacher can be fixed in the data generator, by an agent, with success rising from 34.5% to 98.0% on single tasks."},
+    {"id": "2612.05625", "why": "Adds touch to a VLA that never saw it, without retraining, by re-ranking candidate actions. It is a pattern any team with wrist sensors can copy."},
+    {"id": "2612.05206", "why": "Shows that how human interventions are used matters as much as how many are collected, with a real-robot comparison against plain replay."},
+    {"id": "2612.05027", "why": "Isolates perception rate and explicit object motion as what limits VLAs on fast, accelerating objects. This matters for handovers with moving people as well as conveyors, though it is simulation only for now."}
+  ],
+  "next_week": [
+    "Build a small gaze test set from lab footage where a person's hand and gaze target are separated, and measure how often the gaze model in the stack picks the hand.",
+    "Add one execution-level instruction (which hand, which side, hand it over versus put it down) to three existing manipulation tasks, and report fidelity separately from success.",
+    "Wrap one deployed policy with a cheap verifier, either nearest-neighbour on wrist force/torque or an attention-based failure detector, and log how often it would have rejected the first sample."
+  ]
+}
