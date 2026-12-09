@@ -1,0 +1,273 @@
+{
+  "date": "2026-12-09",
+  "headline": "Robots are being built to check before they act: rehearse plans in a twin, preview their own motion, and remember who changed what. An HRI study finds a robot that matches its partner's conversational pace gets interrupted less and is rated a better teammate.",
+  "thesis": "Today's 202 matched papers add a check between deciding and moving. VLM programs are rehearsed in a digital twin, a frozen VLA's previewed trajectory decides whether a subtask is still feasible, and safety filters work on the whole action chunk instead of the executed prefix. Memory gets the same treatment: long-horizon policies keep structured, inspectable state, such as voxel grids or versioned scene graphs that record whether the robot or a person made a change, instead of a longer frame buffer. Evaluation papers show that aggregate success, average error and good-looking video can all hide the failures that matter, and embedded-deployment papers show offline parity checks missing an exported model that runs but is blind. The human side follows the same idea: conversational robots adapt pace and body movement to the individual partner as the interaction unfolds, and gesture models are audited for peeking at future speech they could not have in real time.",
+  "clusters": [
+    {
+      "title": "Conversational robots adapt pace and movement to the individual partner during the interaction, and gesture models are audited for peeking at future speech",
+      "why": "Social robots have mostly used one speaking style and gestures generated offline over a full utterance. Sync or Sink finds that human partners converge in speech rate, utterance length and lexical density, and that a pace-matching LLM robot was interrupted less and rated a better teammate. LISMO drives face, upper body, hands and lower body from a frozen voice model with a per-person activity level and retargets the motion to humanoids. UpBeat shows that gesture models described as causal still depend on future speech, one by at least 6.9 s. The hip exoskeleton paper personalizes a sim-trained controller with two interpretable parameters in about four minutes. For robots serving people of different ages and cultures, treat pace and movement amplitude as per-person parameters tuned online, and audit any gesture model for look-ahead before putting it on a robot.",
+      "paper_ids": ["2612.12466", "2612.12202", "2612.12298", "2612.11969"],
+      "confidence": "medium"
+    },
+    {
+      "title": "Aggregate success, average error and good-looking video hide the failures; new benchmarks score failure modes, process and consequences",
+      "why": "Robot policies and world models have been ranked by one success rate or one mean error. RoboCommons shows that targeted task families reveal capability gaps that aggregate success hides. PrototypeBench finds simulation correlates with real performance at r = 0.81 but still inverts fine-grained ranks. WorldTruth and ActRefiner show world models simulating success for failed actions and ignoring small action changes. In event-based optical flow, networks with near-identical EPE collide at rates that differ by more than four times. RoboKata's strict success, which requires passing the demonstrated waypoints, catches policies that pick the right object but ignore the shown route. Report per-failure-mode and process metrics, and do not use a world model to evaluate policies until it has been tested on failures.",
+      "paper_ids": ["2612.12064", "2612.13404", "2612.11851", "2612.13170", "2612.13148", "2612.11911"],
+      "confidence": "high"
+    },
+    {
+      "title": "Plans are checked before execution, in a digital twin or against the policy's own trajectory preview, instead of failing mid-task",
+      "why": "VLM planners and chunked VLA policies usually commit to a plan and discover infeasibility during execution. Rehearse-then-Act plays a VLM program forward in a digital twin and refuses plans that leave too little space or time for later steps. Embodied Veto checks a frozen VLA's previewed end-effector trajectory against padded obstacle boxes and switches to another subtask without training. CRISP uses the unexecuted suffix of the action chunk to shape the current CBF correction, and a denoising-time CBF projection reshapes diffusion chunks around obstacles instead of only stopping them. The policy's own predicted motion is a cheap feasibility signal: log it and check it before executing, especially near people.",
+      "paper_ids": ["2612.12095", "2612.12911", "2612.13380", "2612.12245"],
+      "confidence": "high"
+    },
+    {
+      "title": "Long-horizon policies keep structured, inspectable memory of what is no longer visible, including who caused each change",
+      "why": "VLAs act mostly on the current view and fail when the task depends on something hidden or past. StateWAM keeps a 3D voxel world state plus key historical snapshots. GraphGit stores the scene as a versioned scene graph in which each change records whether the robot or a person made it. RAEM learns with RL which keyframes are worth storing, and Forget-Me-Not lets a G1 walk back over stepping stones it can no longer see. In each case memory becomes structured, queryable state instead of a longer frame buffer. For robots in homes and care settings, knowing whether a person moved an object is a precondition for working alongside them.",
+      "paper_ids": ["2612.11841", "2612.13192", "2612.12668", "2612.12774"],
+      "confidence": "high"
+    },
+    {
+      "title": "Contact force moves into the policy as an action or input, instead of being left to the low-level controller",
+      "why": "Most VLAs output poses and leave contact forces to impedance or position controllers. WrenchVLA uses the end-effector wrench as its only action space and trains from ordinary motion demonstrations through a differentiable robot model. CIVI renders force-torque history into image residuals that existing policies can read without architecture changes. TouchCompass closes tactile feedback at three timescales and comes with a 32,081-trajectory dataset. Motion2Force adds physically feasible interaction forces to motion demonstrations so a G1 can push, pull and carry loads, and PhysGuide probes physical properties actively before acting. If your robots touch objects or people, start recording wrench data alongside poses now.",
+      "paper_ids": ["2612.12116", "2612.13510", "2612.13532", "2612.12764", "2612.13239"],
+      "confidence": "high"
+    },
+    {
+      "title": "On embedded hardware, VLA exports need behavioral gates and evaluation with real inference delay, because offline parity misleads",
+      "why": "VLA results are usually reported with the model running off-board and the world paused during inference. Fully On-Board finds export failures are silent: an engine can build, emit plausible trajectories and still be blind, and 4-bit weights save memory but add latency on Jetson. vla-hip gates each of eleven policies against a CPU reference on an AMD APU. A preregistered study finds asynchronous execution saves energy on completed attempts while timeouts account for about half the energy. GlanceDrive's real-time protocol shows slower baselines degrade once the vehicle keeps moving during inference, and VLA-HIL argues for measuring latency, energy and task outcome together. Add behavioral gates after every export and run closed-loop tests with inference delay included.",
+      "paper_ids": ["2612.12066", "2612.13120", "2612.12567", "2612.12009", "2612.13613"],
+      "confidence": "high"
+    }
+  ],
+  "insights": [
+    "Add pace and interruption counts to conversational HRI tests. Sync or Sink found that a robot matching its partner's speech rate, utterance length and lexical density was interrupted less and rated a better teammate, and LISMO follows a person's activity level for body motion (R² 0.51-0.78 versus at most 0.28 without it). Log interruptions and pace in your current user studies before building adaptation, so you have a baseline across age groups and languages.",
+    "Run a look-ahead audit on any gesture or reaction model before it goes on a robot. UpBeat replaces the audio after a cut point with noise and finds the first output frame that changes, and reports a supposedly causal model depending on future speech by at least 6.9 s. A robot cannot hear the future, so offline scores from such models overstate live behavior. GlanceDrive makes the same point for latency: once the vehicle keeps moving during inference, slower baselines lose the driving quality they showed in paused evaluation.",
+    "Use the policy's own predictions as a pre-execution check. Embodied Veto reaches 0.86 clean success with pi0.5 on LIBERO-90 by previewing trajectories against obstacle boxes, with no training, and CRISP reuses the chunk suffix that is usually discarded. If your stack runs chunked policies, you already compute these previews; checking them against a padded occupancy map that includes nearby people is a small change.",
+    "Treat every model export and every borrowed repository as untested until it passes a behavioral check. Fully On-Board found engines that build and output plausible trajectories while being blind, and vla-hip requires action cosine of at least 0.9999 against a CPU reference plus bit-for-bit release checks. The robotics reproducibility study rebuilt 395 papers' code: 48% ran with the expected output, and almost nine in ten of those that built needed at least one fix."
+  ],
+  "must_read": [
+    {
+      "id": "2612.12466",
+      "why": "It is today's only paper in the HRI bucket, and it measures something a team building robots for diverse users can act on: whether the robot adapts its conversational rhythm to the person.",
+      "key_idea": "Describe conversational pace with three measurable quantities (speech rate, utterance length, lexical density), show from human dialogue that partners converge on them, and have an LLM-powered social robot continuously match its partner's pace.",
+      "evidence": "Analysis of two corpora of collaborative dialogue shows pace varies substantially within conversations and partners adjust to match each other. In a human-robot teaming task, pace matching made the robot's pace better suited to the moment, reduced how often participants interrupted it, and led them to rate it a better teammate.",
+      "caveat": "The abstract gives no participant count or effect sizes, and does not say which languages or age groups were studied. Whether matching is right for every partner, for example a very fast or a hesitant speaker, is not addressed."
+    },
+    {
+      "id": "2612.13192",
+      "why": "A robot sharing space with people has to know whether an object moved because of the robot or because of a person. GraphGit records that directly and makes the memory checkable.",
+      "key_idea": "Store the scene as a versioned scene graph in which every change is a typed commit tagged with the agent that caused it. A world model reads the history and predicts the next required change in the same format, so completion is verified by comparing that prediction with later observations instead of training a separate verifier.",
+      "evidence": "On the RoboMME memory tasks in simulation and on a real Piper X arm, it outperforms a memoryless pi_0.5 policy on counting, object permanence and telling the robot's own actions from a person's. The full change history is far more useful than a snapshot of the current graph.",
+      "caveat": "The abstract reports no numbers. The baseline is a memoryless policy rather than other memory systems, and the person-action case appears limited to tabletop scenes."
+    },
+    {
+      "id": "2612.12095",
+      "why": "It is a practical way to catch VLM-written robot programs that will fail later in the task, before the robot moves, and it worked with a camera-built twin on a real robot.",
+      "key_idea": "Rehearse the program in a digital twin: predict where objects end up, check that the next grasp and placement remain feasible, add expected time to test deadlines, and run a cost-guided search over alternative sequences in parallel twin copies when a plan is refused.",
+      "evidence": "In simulation, success on a long-horizon spatial task rises from 13.3% to 93.3% and on-time success on a temporal task from 44.4% to 94.4%, with all remaining cases declined before execution. On a real robot the rehearsal rejected the VLM's plan in every layout and the repaired plan succeeded in all five. On SafeLIBERO it reaches 98.3% joint task-and-safety success with camera-estimated poses.",
+      "caveat": "The real-robot evidence is five layouts. The abstract does not show how well the twin handles deformable objects or people moving in the scene, and the deadline check depends on the accuracy of its time estimates."
+    },
+    {
+      "id": "2612.12448",
+      "why": "It is an agent harness built on modular ROS 2 interfaces with a shared clock for sim and hardware, close to how a ROS 2 team would integrate an LLM agent.",
+      "key_idea": "Split robot control into a Device layer of ROS 2 interfaces, an Execution layer that orchestrates them with Python asyncio and a unified world clock, and a Skill layer of guidance disclosed step by step. The agent then distills either a standalone program that makes no LLM calls (Code-as-Policy) or a reusable library of tools and skills (Code-as-Skill).",
+      "evidence": "On RoboDojo it reaches 77.4% zero-shot at up to 4.8x lower API cost than baseline harnesses, and 79.8% with Code-as-Skill. On RoboCasa, Code-as-Skill raises zero-shot success from 41% to 82%. On a physical bimanual robot it cuts wall time by 32% and API cost by 49% on average, and distilled programs transfer zero-shot and cut execution time by over 3x.",
+      "caveat": "The abstract gives no real-robot success rates and does not name the hardware. It does not describe safety checks on generated code, and none of the tasks involve people."
+    },
+    {
+      "id": "2612.12066",
+      "why": "Anyone deploying a VLA on a Jetson should know that a bad export can look fine. This paper documents that, along with the latency cost of quantization.",
+      "key_idea": "Bring a Gemma-4-based navigation VLA fully on-board by replacing autoregressive action decoding with a single-forward discrete readout, exporting to TensorRT with precision set per component, and gating the result on behavior rather than only on offline parity.",
+      "evidence": "One control tick takes 261 ms on Jetson Thor and 398 ms on Orin, against 962 ms for the autoregressive path. Outputs track the PyTorch reference to within centimeters and reproduce obstacle avoidance. Four-bit weights cut peak memory by about 30% but add 42-138% latency and lose the image-goal modality.",
+      "caveat": "Only one model is tested, on navigation. Tick rates of a few hertz say little about manipulation control, and the abstract does not quantify how many silent failures the gates catch."
+    }
+  ],
+  "summaries": {
+    "2612.12466": {
+      "problem": "Conversational robots speak at a fixed pace while human conversation keeps changing its rhythm.",
+      "method": "Measures pace as speech rate, utterance length and lexical density in human dialogue, then has an LLM-powered robot continuously match its partner's pace.",
+      "why": "In a teaming task, pace matching reduced interruptions and made people rate the robot a better teammate, which is a direct, measurable HRI gain."
+    },
+    "2612.12202": {
+      "problem": "Speech models can hold a conversation but do not decide how a body should move while speaking and listening.",
+      "method": "LISMO attaches four motion experts (face, upper body, hands, lower body) to a frozen voice model, conditions them on speaker/listener role and a per-person activity level, and emits motion in 4 s chunks that are never revised.",
+      "why": "It retargets to three humanoids and keeps the activity control, giving a knob for matching how expressive a robot should be with different people."
+    },
+    "2612.12298": {
+      "problem": "Co-speech gesture models described as causal still read future speech, which a live robot cannot do.",
+      "method": "Introduces a look-ahead audit that replaces audio after a cut point with noise, and UpBeat, a zero-look-ahead model trained by distillation from a teacher that hears the future.",
+      "why": "It doubles speech-motion retrieval accuracy over a method that sees 2 s of future speech, and the audit is a cheap check for any reactive model you plan to deploy."
+    },
+    "2612.11969": {
+      "problem": "Sim-trained exoskeleton controllers assume symmetric gait and underperform for users with one-sided impairment.",
+      "method": "Adds a modulation layer with two interpretable parameters (impaired-limb torque scale, timing offset) tuned online by Bayesian optimization.",
+      "why": "Asymmetry fell from 13.6° to 2.9° in about four minutes, a model for personalizing a learned controller to an individual quickly and transparently."
+    },
+    "2612.12064": {
+      "problem": "Policy benchmarks only cover tasks imagined when the benchmark was designed, and one success rate hides specific gaps.",
+      "method": "RoboCommons turns natural-language requests into verified tasks in existing frameworks and accumulates them in a shared, searchable repository.",
+      "why": "Across 35,000 episodes, targeted task families exposed gaps aggregate success hid, and its 26-participant study found it more usable than GenSim and Cursor."
+    },
+    "2612.13404": {
+      "problem": "Real-world VLA evaluation is hard to reproduce, and judging execution videos automatically is unreliable.",
+      "method": "PrototypeBench uses 3D-printed fixtures, an automated tray-based scene switcher and rule-based process scoring with partial credit.",
+      "why": "Sim correlates with real at r = 0.81 but inverts fine-grained ranks, and VLM judges recovered no dangerous events from full videos, so physical testing and human review remain necessary."
+    },
+    "2612.11851": {
+      "problem": "World models used for planning and policy evaluation often show success when the robot action actually failed.",
+      "method": "WorldTruth builds a failure-mode taxonomy and 506 task-specific failure templates and scores world models on failure-event consistency along with visual and physical measures.",
+      "why": "If you plan to evaluate policies in a world model, this tests whether it will report failures at all."
+    },
+    "2612.13170": {
+      "problem": "Action-conditioned world models produce plausible video that does not follow the commanded action.",
+      "method": "ActRefiner reweights existing action-conditioning signals toward action-relevant regions; ActBench scores action following with simulator keypoint trajectories.",
+      "why": "Across 9 world models it raises action-following by 21.0% and cuts false-success predictions in policy evaluation by 28.7% on average."
+    },
+    "2612.13148": {
+      "problem": "Optical flow networks are ranked by endpoint error, which may not reflect how safely a vehicle reacts.",
+      "method": "A CARLA dataset of 1,350 hazard encounters and an open-loop protocol in which a network's flow decides the vehicle's reaction.",
+      "why": "Networks with near-identical EPE collided at rates differing more than fourfold, a warning for any perception metric that averages away the quantities planners use."
+    },
+    "2612.11911": {
+      "problem": "In-context imitation policies are scored by task success, which hides whether they actually follow the demonstration.",
+      "method": "RoboKata lets the action branch read demonstration features through gated cross-attention and uses predicted future features to index which demo frames to read.",
+      "why": "Strict success (passing demonstrated waypoints) rose from 51.2% to 63.2%, which matters if people will show robots how they want a task done."
+    },
+    "2612.12095": {
+      "problem": "VLM-written robot programs ignore how early placements constrain later steps and deadlines.",
+      "method": "Rehearses the program in a digital twin, checks reachability and timing of later steps, and searches alternative orderings when a plan is refused.",
+      "why": "Simulated spatial-task success rose from 13.3% to 93.3%, and on a real robot every VLM plan was caught and repaired."
+    },
+    "2612.12911": {
+      "problem": "When an obstacle blocks the current subtask, action-level steering fails and external planners switch without checking feasibility.",
+      "method": "Embodied Veto previews the frozen VLA's end-effector trajectory for each candidate subtask, vetoes those that collide, and picks the lowest-cost one.",
+      "why": "Training-free and reaches 0.86, 0.84 and 0.73 clean success on three simulated benchmarks; the abstract notes all results are in simulation."
+    },
+    "2612.13380": {
+      "problem": "Safety corrections applied only to the executed prefix of an action chunk can block later task motion.",
+      "method": "CRISP aligns predicted motion over the whole remaining chunk with obstacle forecasts, optimizes it against risk, then passes the first command through a CBF filter.",
+      "why": "With a frozen FastWAM, contact-free completion rose from 19.7% to 33.8% on static SafeLIBERO compared with CBF alone, using information policies already produce."
+    },
+    "2612.12245": {
+      "problem": "Path-preserving safety filters can stop a diffusion policy near obstacles but cannot redirect it.",
+      "method": "Projects intermediate action chunks onto discrete-time CBF constraints at selected denoising steps and feeds them back into denoising.",
+      "why": "Beats the best constrained state-space baseline by 25.4 points in joint success and safety across 300 trials per method, without retraining the policy."
+    },
+    "2612.11841": {
+      "problem": "World-action models predict the future but do not keep a persistent world state under partial observability.",
+      "method": "StateWAM fuses views into a 3D voxel grid, revises stale evidence using visibility, and keeps compact snapshots of key past states.",
+      "why": "Reports 68.5% real-world long-horizon success, 42.5 points above its baseline, and robustness when all views are blacked out."
+    },
+    "2612.13192": {
+      "problem": "VLA policies cannot tell what happened out of view, such as whether a person or the robot moved an object.",
+      "method": "GraphGit records the scene as a versioned scene graph of typed commits tagged by agent, and checks subgoal completion against later observations.",
+      "why": "Distinguishing the robot's own actions from a person's is basic for shared workspaces, and the memory can be audited."
+    },
+    "2612.12668": {
+      "problem": "Episodic memory for hierarchical VLAs stores frames by heuristic without knowing whether they will be useful later.",
+      "method": "RAEM indexes keyframes by meaning and learns write and release decisions with an RL hindsight reward when a stored frame helps a later success.",
+      "why": "Raises RoboMemArena task success from 38.5% to 50.0% and RoboCerebra from 16.55% to 25.43%, under a bounded memory budget."
+    },
+    "2612.12774": {
+      "problem": "Humanoid RL policies with depth cameras forget terrain and obstacles that leave the field of view.",
+      "method": "Forget-Me-Not uses Transformer-XL memory managed by attention score, tags entries with odometry, and shapes memory with auxiliary heads.",
+      "why": "A Unitree G1 walks back over stepping stones it no longer sees and tracks motion chains up to 10 minutes with less drift."
+    },
+    "2612.12116": {
+      "problem": "VLAs predict poses, and wrench-annotated demonstrations for force-commanding policies are scarce.",
+      "method": "WrenchVLA uses end-effector wrench as its only action space and trains from motion demonstrations through a differentiable robot model.",
+      "why": "It succeeds in almost all real gear-insertion trials and infers up to four times faster, though the authors call the experiments preliminary."
+    },
+    "2612.13510": {
+      "problem": "Similar-looking scenes can hide different contact states, and most visuomotor policies cannot use force data.",
+      "method": "CIVI distills force-torque history into image residuals through a frozen visual pathway, so existing policies use it without architecture changes.",
+      "why": "Raises π0 on Weight Sort from 44.5% to 79.0% and real-world success by about 18-20 points for two policy families."
+    },
+    "2612.13532": {
+      "problem": "Visuo-tactile manipulation lacks large datasets and policies that use touch at several timescales.",
+      "method": "Releases TouchAtlas (32,081 trajectories, 105 tasks) and TouchCompass, which predicts touch, corrects actions from live touch and modulates the next chunk.",
+      "why": "Beats the strongest baseline by 23 points on real tasks, and the data, code and models are reported as public."
+    },
+    "2612.12764": {
+      "problem": "Humanoid motion demonstrations lack the interaction forces needed to train robust loaded behavior.",
+      "method": "Samples physically feasible bimanual hand forces from momentum balance, foot-support and torque-budget constraints and pairs them with reference motions.",
+      "why": "A 35-kg G1 pushes 57-130 kg, pulls 73-168 kg and carries a 4 kg box while tracking motion, without modeling the objects."
+    },
+    "2612.13239": {
+      "problem": "Tasks that depend on physical properties such as mass or friction need quantities that vision and touch do not give directly.",
+      "method": "PhysGuide has an LLM agent call active visuo-tactile probing tools and a learned property estimator before choosing actions.",
+      "why": "Reaches 51.25% on four real tasks, 38.75 points above the strongest VLA/WAM baseline."
+    },
+    "2612.12066": {
+      "problem": "Navigation VLAs are evaluated off-board, but field robots must run them on embedded computers.",
+      "method": "Single-forward discrete action readout, per-component precision in TensorRT, and behavioral validation gates.",
+      "why": "Runs at 261 ms per tick on Thor and finds that 4-bit weights add latency and that broken exports can look healthy."
+    },
+    "2612.13120": {
+      "problem": "Optimized VLA inference exists for NVIDIA GPUs but not for AMD integrated GPUs.",
+      "method": "vla-hip is a HIP engine for eleven open policies with kernels shaped for small VLA matrices, numerically gated against a CPU reference.",
+      "why": "1.7-3.7x faster than the best PyTorch setup on the same chip, and its gating practice is worth copying on any platform."
+    },
+    "2612.12567": {
+      "problem": "It is unclear whether asynchronous VLA execution saves compute energy on a real robot once failures are counted.",
+      "method": "A preregistered study of blocking versus asynchronous π0.5 on a Jetson Thor driving an SO101 arm, measuring energy over whole attempts.",
+      "why": "Energy was 20% lower on first-pass completions, but timeouts made up 17% of attempts and about half the energy, so failure rate dominates."
+    },
+    "2612.12009": {
+      "problem": "Driving VLAs are too slow for real time, and standard evaluation pauses the world during inference.",
+      "method": "GlanceDrive chooses between reading all cameras, reading compact updates, or holding the plan, and scores decisions in one forward pass; adds a real-time AlpaSim protocol.",
+      "why": "The real-time protocol shows slower baselines degrading, a test design that applies to any robot reacting to moving people."
+    },
+    "2612.13613": {
+      "problem": "Measuring inference speed alone does not show how an embedded VLA behaves in closed loop.",
+      "method": "VLA-HIL connects a physical Jetson Orin NX to Isaac Sim and measures latency, energy, success, smoothness and collisions together.",
+      "why": "A ready template for testing embedded deployment, with source code available."
+    },
+    "2612.12448": {
+      "problem": "LLM agents lack a general harness for controlling different robots in sim and on hardware.",
+      "method": "Kinex layers ROS 2 device interfaces, an asyncio runtime with a unified clock, and skills, and distills either LLM-free programs or reusable skill libraries.",
+      "why": "Built on ROS 2, cuts API cost and wall time on a real bimanual robot, and produces programs that run with zero LLM calls."
+    },
+    "2612.13548": {
+      "problem": "Nobody had measured how much robotics code is actually released and still runs.",
+      "method": "Screened 44,478 ICRA, IROS, RA-L, T-RO and RAM papers, located repositories, and rebuilt 395 in Docker with a headless demo.",
+      "why": "Only 48% ran with expected output and 14-32% require ROS, which helps set expectations before you depend on a paper's code."
+    },
+    "2612.12243": {
+      "problem": "Aligning a person's AR headset frame with a robot's frame usually needs fiducial markers and drifts over time.",
+      "method": "MotionAlign identifies the robot among moving objects by matching observed motion to its odometry and estimates the transform with multiple hypotheses.",
+      "why": "Cuts median overlay error by 75% versus a one-time AprilTag alignment, useful for AR interfaces that show people what the robot intends."
+    },
+    "2612.12609": {
+      "problem": "Humanoid navigation among people usually plans on simplified models and produces unnatural gaits.",
+      "method": "Hierarchical RL with a locomotion policy guided by human motion primitives and a LiDAR-based navigation policy trained among simulated pedestrians.",
+      "why": "Validated on a Unitree G1, a step toward humanoids that move through crowds without disrupting people."
+    },
+    "2612.13060": {
+      "problem": "Robots need to explain what they can do with objects and with other agents in terms people understand.",
+      "method": "Combines LLM-built knowledge graphs from hardware descriptions, ontology rules for single- and multi-agent affordances, and LLM verbalization of OWL justification traces.",
+      "why": "Gives a route to natural-language explanations of robot capabilities for operators; the abstract reports no quantitative evaluation."
+    },
+    "2612.11870": {
+      "problem": "It is unclear whether language models can directly pilot UAVs through long, partially observed missions.",
+      "method": "AeroLab, a frozen benchmark comparing classical, learned and LLM pilots on the same velocity interface.",
+      "why": "LLM pilots stay below 10% progress but decompose missions well, which supports keeping language models in slow layers above a fast controller."
+    },
+    "2612.12375": {
+      "problem": "Digital adversarial patches lose effect in the physical world because they ignore projection and occlusion.",
+      "method": "ProxyPilot optimizes printed patch textures through a differentiable scene-conditioned observation model, attacking π0.5 and FastWAM jointly.",
+      "why": "Printed-patch trials disrupted tasks on a Unitree G1, so physical-world visual attacks belong in robot threat models."
+    },
+    "2612.13002": {
+      "problem": "Turning mixed deployment data (demos, corrections, autonomous rollouts) into stable policy updates is hard.",
+      "method": "PIVOT applies trust-region flow-matching optimization with signed advantages from distributional TD values, iterating deploy-collect-update.",
+      "why": "Reports monotonic gains over iterations on contact-rich bimanual tasks, a recipe for improving a deployed policy in the field."
+    },
+    "2612.12589": {
+      "problem": "Sim-to-real transfer suffers from mismatched kinematics, sensing and control with no link between calibration and randomization.",
+      "method": "RoboRAS calibrates with onboard sensors and low-cost boards, then maps the calibrated posterior onto simulator parameters for domain randomization.",
+      "why": "Reaches 88% zero-shot manipulation success across dual-arm, wheeled-arm and humanoid platforms without external metrology."
+    }
+  }
+}
