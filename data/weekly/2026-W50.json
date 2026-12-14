@@ -1,0 +1,48 @@
+{
+  "week": "2026-W50",
+  "headline": "All four listings this week pushed large models to the edge of the loop and wrapped frozen policies in monitors, while HRI studies kept finding that how people respond to a robot moves independently of task success, and that the models robots use to read people fail where success rates cannot see.",
+  "summary": "W50 had four arXiv listings (7, 9, 10 and 11 December) with 179, 202, 200 and 179 matched papers. Two machine-side threads appeared every day. Large models moved out of the per-step loop: coding agents write controllers offline, and planners wake only on discrepancies. Frozen policies were wrapped in monitors, previews and deployment-time adapters instead of being retrained. The human side was unusually strong. Every day had at least one study where people's preference, interruptions, physiology or workload changed while task metrics did not, and every day had evidence that VLMs misread people: wrong privacy rationales, lost pulse signals, demographic and cultural bias, and no perspective-taking. Evaluation papers closed the loop by showing that simulator rankings, aggregate success and falling training loss are weak proxies for deployment. The W49 thread on generating the future in world-action models faded: frozen-feature regression on 7 December and learned gating on 10 December argued that most of that imagination can be skipped.",
+  "trends": [
+    {
+      "title": "Large models leave the per-step control loop: agents write or adapt controllers offline, and deliberation is called only on events",
+      "body": "On 7 December, BennuFork merged coding-agent forks only through a paired statistical gate and shipped a policy with no LLM calls, and frontier models that could not ride a bicycle in real time wrote controllers that beat PPO. On 9 December, Kinex distilled LLM-free programs over ROS 2 interfaces. On 10 December, Hy-Embodied-Apexio woke its planner only on prediction discrepancies, with 74% fewer planner tokens. On 11 December, OpenSauce moved developer know-how into portable skills and per-platform MCPs, and CodeScaff used agent-written programs as RL scaffolds. Budget agent time at development and integration, and keep what runs on the robot fast and reviewable.",
+      "paper_ids": ["2612.07080", "2612.06920", "2612.12448", "2612.13810", "2612.17072", "2612.16912"]
+    },
+    {
+      "title": "Frozen policies are wrapped in monitors, previews and deployment-time adapters instead of being retrained",
+      "body": "On 7 December, TRACE detected VLA failures from attention in one forward pass and WMPSF halved hardware failure rate by imagining fallbacks in a world model. On 9 December, Rehearse-then-Act checked VLM programs in a digital twin and Embodied Veto checked a frozen VLA's previewed trajectory. On 10 December, ViewLA re-aimed the camera to training geometry and PRESAGE added a CBF that reroutes the whole arm around a moving human arm. On 11 December, SAVER and LabFixer added monitors and correctors that left the policy untouched. Put these layers in their own ROS 2 nodes so they can be validated once and kept across policy updates.",
+      "paper_ids": ["2612.06941", "2612.06735", "2612.12095", "2612.12911", "2612.14488", "2612.14886", "2612.16278", "2612.16223"]
+    },
+    {
+      "title": "How people respond to a robot changes independently of task success, so HRI studies measured preference, pace, physiology and workload",
+      "body": "On 7 December, BAGEL matched fixed arbitration on task metrics but 18 participants significantly preferred it. On 9 December, a pace-matching conversational robot was interrupted less and rated a better teammate. On 10 December, a humanoid's touch changed EEG responses to unfairness, a heart-rate-adaptive G1 pacer raised time in zone by 23.1 points with lower cognitive load, and arm redundancy changed demonstrators' workload. On 11 December, COMPASS cut operator inputs from 8-14 to 2-6 by previewing what the policy can do, and a sim-trained exoskeleton was judged on human knee work. Add at least one objective human measure (interruptions, inputs per task, heart rate or workload) to every user study.",
+      "paper_ids": ["2612.07790", "2612.12466", "2612.14267", "2612.14487", "2612.14345", "2612.17166", "2612.16077"]
+    },
+    {
+      "title": "The models robots use to read people fail in ways success rates hide: wrong rationales, lost pulse, demographic and cultural bias, and no perspective-taking",
+      "body": "On 7 December, PriVisE-Bench found VLMs giving the right privacy label with a rationale that diverged from the human one in 32.9% of predictions in one setting. On 9 December, UpBeat showed gesture models described as causal depending on future speech by at least 6.9 s. On 10 December, 31 VLMs failed to track pulse or breathing (r ≤ 0.17), FairACT found demographic disparities in executed VLA actions, and nine VLMs judged artworks by a Western realist norm. On 11 December, ORBIT-3D found most VLMs at chance on relations anchored to someone else's viewpoint. Supply gaze, pointing and physiology as structured inputs, and probe actions, not only text, across ages, cultures and viewpoints.",
+      "paper_ids": ["2612.06516", "2612.12298", "2612.13820", "2612.14847", "2612.15029", "2612.16701"]
+    },
+    {
+      "title": "Simulator rankings, aggregate success and falling loss are weak evidence for deployment",
+      "body": "On 9 December, PrototypeBench found simulation correlating with real performance at r = 0.81 but inverting fine-grained ranks, and optical-flow networks with near-identical EPE collided at rates differing more than fourfold. On 10 December, DRIVE picked the top-ranked policy on all 12 ArmnetBench tasks but certified a 10-point deployment margin on only one, and PACE showed continual fine-tuning lowering the loss while the robot forgot old skills. On 11 December, PhAIL's 3,800 physical trials put the sim-real rank correlation at Kendall τ 0.42-0.50, and OPTIC showed imitation policies following position rather than the object. Give real-robot trials, failure-mode metrics and old-task retention more weight than leaderboard position.",
+      "paper_ids": ["2612.13404", "2612.13148", "2612.13815", "2612.14682", "2612.16633", "2612.16879"]
+    }
+  ],
+  "top_papers": [
+    {"id": "2612.17166", "why": "Reverses the direction of information in shared autonomy by previewing the policy's behaviour modes before the operator steers. It is a direct template for humanoid teleop and assistive interfaces."},
+    {"id": "2612.12466", "why": "Shows a measurable HRI gain from matching a partner's conversational pace (fewer interruptions, better teammate ratings), and pace is a per-person parameter any conversational robot can expose."},
+    {"id": "2612.13820", "why": "Shows the VLM backbone cannot see pulse or breathing and explains why, so any robot meant to notice exertion or distress needs a dedicated physiological pipeline."},
+    {"id": "2612.14847", "why": "Provides a reusable protocol for checking whether a VLA's executed actions differ across demographic groups, which is a requirement for robots serving diverse users."},
+    {"id": "2612.07790", "why": "Users strongly preferred one shared-autonomy scheme while task performance was comparable, a clear case where success rate would have chosen the wrong design."},
+    {"id": "2612.14886", "why": "A training-free CBF layer that reroutes the whole arm around a moving human arm and raised safe success from 20.5% to 61.5% for Diffusion Policy, without retraining."},
+    {"id": "2612.16633", "why": "The strongest evidence so far that simulator leaderboards are a poor proxy for real-robot ranking, plus a statistical design you can reuse for in-house comparisons."},
+    {"id": "2612.12095", "why": "Rehearsing VLM-written programs in a digital twin caught every failing plan on a real robot before it moved, a pattern that fits any team already running a sim twin."}
+  ],
+  "next_week": [
+    "Count interruptions and operator inputs per task in the next user study, alongside success, so there is a baseline across age groups before adding pace matching or behaviour previews.",
+    "Run a small framing probe on the VLM in your stack: the same person photographed alone, paired with another person, and with a caption, and check that sensitive attributes stay 'cannot determine'.",
+    "Move one existing runtime check (stall detection, trajectory preview against a padded occupancy map with people in it) into its own ROS 2 node, and log how often it would have intervened over a week of normal runs.",
+    "Add partner-pause trials to handover tests (from the 14 December CollaParte result) and report success per pause length."
+  ]
+}
