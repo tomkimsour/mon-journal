@@ -1,0 +1,288 @@
+{
+  "date": "2026-12-16",
+  "headline": "Manipulation stacks are getting lighter at deployment and heavier at verification: world models become training-time teachers, while agents rehearse, judge and patch actions before the robot commits.",
+  "thesis": "Today's papers move expensive reasoning out of the control loop and into training or pre-execution checks. World action models are increasingly used only as teachers or latent sources, so the deployed policy no longer generates video. Robustness work stops asking for more clean demonstrations and instead tells the policy what to ignore, or exposes memorized shortcuts such as route replay. Before execution, agents now rehearse in reconstructed sandboxes, run fast online judges, and patch only the action that failed. Two threads matter most for human-facing robots: benchmarks that treat sensor failure (touch, depth) as the normal case, and a small but pointed HRI set arguing that human gaze, touch and social expectations should shape both the policy inputs and how success is scored.",
+  "clusters": [
+    {
+      "title": "World action models move from runtime planners to training-time teachers and latent sources",
+      "why": "The working assumption was that a world action model must generate future frames at inference to help control, which made policies slow and sensitive to lighting and texture. DAWN, SLAP, Cosmos-Latent-Policy and DRAWAM all keep the video model's dynamics knowledge but drop pixel generation at deployment, predicting semantic latents, latent actions or reading generator conditioning states instead. Sage-DexMan and WM-Horizon push the same idea further by grounding dexterous video-action correspondence in physical quantities and by reusing attention already computed at inference. Teams evaluating WAMs should benchmark a distilled or latent-only variant before paying for full video rollout on the robot.",
+      "paper_ids": ["2612.23828", "2612.24777", "2612.23913", "2612.24271", "2612.24998", "2612.24268"],
+      "confidence": "high"
+    },
+    {
+      "title": "Visual robustness comes from specifying what the policy must ignore, not from more clean demonstrations",
+      "why": "Clean, tidy demonstrations leave the policy free to depend on background, lighting and object start positions. The location-words paper shows VLAs on LIBERO-Object replay the training route when objects are swapped, solving none of 400 swap episodes. Saliency-guided recomposition, STAR's clean-to-corrupted self-distillation, INVAR's randomization-invariant encoder and STAR (Separate Then Align) all impose invariance explicitly, often with gains on real robots. Before scaling data collection, test your policy with swapped object positions and cluttered tables; a near-perfect benchmark score may be memorization.",
+      "paper_ids": ["2612.23524", "2612.24176", "2612.23995", "2612.23888", "2612.23883"],
+      "confidence": "high"
+    },
+    {
+      "title": "Agents now rehearse, judge and patch actions before the robot commits to them",
+      "why": "Agentic manipulation used to plan with a VLM and recover after failure. RehearseBot simulates programs in reconstructed sandboxes, ARISE has a VLM inspect each proposed end-effector trajectory before execution, and Glancer and ReSET provide fast online judges that detect completion or impending failure within an action chunk. SCALPEL and ReScope-H keep repairs local, patching only the failed action or the plan segment a breakpoint touches, which cuts verification time and LLM calls. For deployments where mistakes near people are costly, a pre-execution check and a scoped repair loop look cheaper than retraining.",
+      "paper_ids": ["2612.24939", "2612.24235", "2612.24607", "2612.24820", "2612.23648", "2612.23704"],
+      "confidence": "high"
+    },
+    {
+      "title": "Sensor reliability is becoming an explicit input to the policy, because touch and depth fail silently",
+      "why": "Visuo-tactile and perceptive locomotion work has mostly been evaluated with ideal sensors. RoboTouch injects 14 realistic tactile faults and finds some models fall below their no-touch baselines; TrustLoco masks unreliable depth regions; UViP learns per-window sensor utility from demonstrations. ExTra and PRED go the other way and get more out of signals the robot already has: estimated joint torque replaces force sensors, and proprioception explains the events a walking humanoid causes itself. Add fault injection to your sensor-fusion tests and check whether your policy is better off ignoring a degraded modality.",
+      "paper_ids": ["2612.24575", "2612.23745", "2612.23979", "2612.24864", "2612.23708"],
+      "confidence": "high"
+    },
+    {
+      "title": "Human signals (gaze, touch, social expectation) are entering both policy inputs and success metrics",
+      "why": "HRI is usually treated as a layer on top of a working manipulation stack. GazeSafe shows wearable eye gaze improves safe success for every one of eleven policies in heavy-load co-manipulation, and that task-only success rate misses many safety failures. Smart Tangible Objects record how people actually grasp, the grocery-packing study measures whether LLMs follow human packing preferences, and two conceptual papers argue that robots elicit social behaviour because they are 'social but not too social' and that non-humanlike bodies can be a design resource. For a team building robots for people of different ages and cultures, the practical change is to score human-facing tasks on safety and preference alignment, not completion alone.",
+      "paper_ids": ["2612.23479", "2612.24003", "2612.24717", "2612.24428", "2612.23233"],
+      "confidence": "medium"
+    },
+    {
+      "title": "Memory for manipulation is shifting from planner text into the policy's own perception tokens",
+      "why": "Memory-dependent tasks were usually handled by an external planner telling the VLA what happened earlier. PHASE writes history into a cache that modulates the policy's visual tokens, and AMiND has an agent write directly into a world action model's key-value cache. The context-conditioning study adds a caution: VLAs only benefit from information they cannot already see, and they encode useless text anyway. If your robot must remember what a person did earlier, pass compact, unobservable state into the policy rather than verbose instructions.",
+      "paper_ids": ["2612.24579", "2612.24836", "2612.23105", "2612.23203"],
+      "confidence": "medium"
+    }
+  ],
+  "insights": [
+    "Check for shortcut learning before you trust a high benchmark score. The location-words paper finds released VLAs drive back to the training location in 90.8% of swapped-object trials, and the saliency recomposition paper reports unseen-object real-robot success rising from 41.4% to 88.0% once the policy is told what to ignore. Try a cheap swap test on your own demonstrations: move the target and see whether the arm follows the object or the old route.",
+    "Deployment cost of foundation-model policies is dropping through distillation, not bigger GPUs. DAWN cuts reported latency from 148.5 to 79.6 ms, SLAP runs over twice as fast as a comparable WAM with 1/50 of the robot data, and STAR reaches competitive LIBERO-Plus scores with 0.59M parameters. If onboard compute limits you, test a distilled student before buying hardware; the BitVLA FPGA result (15.24 s per chunk) shows the edge path is still slow without that step.",
+    "Safety around people needs its own metric. GazeSafe shows task success misses safety failures in co-manipulation, RoboTouch shows ideal-sensor evaluation hides fragile tactile policies, and HROD calibrates OOD alarms to hazards rather than to any deviation. Stop reporting success rate alone for human-facing tasks; add a safe-success or hazard-relevant alarm metric to your evaluation.",
+    "Fast monitors are what make agentic recovery usable in real time. Glancer runs at 29.0 ms per check, ReSET resets after transient false alarms, and ARISE's rehearsal lifted a frontier VLM from 3/10 to 10/10 on a physical Franka. A slow VLM brain checking every few seconds is likely too late for a robot working next to a person; pair it with a small, fast judge."
+  ],
+  "must_read": [
+    {
+      "id": "2612.23479",
+      "why": "The most direct HRI-safety result today: it measures what happens when a robot helps a person hold a heavy load and shows standard success metrics hide the failures that hurt people.",
+      "key_idea": "In shared heavy-load tasks, pausing is unsafe (the part drops) and moving early pinches hands, so the robot needs to know human intent; wearable eye gaze tells it when to brace and which arms must wait.",
+      "evidence": "Physics benchmark with seven industrial workspaces (two to four arms, 5 to 34 kg loads), 7,000 training demonstrations and 700 unseen trials. Across eleven learned policies, wearable gaze improves Safe Success on every policy; fixed head cameras match gaze-free baselines; three- and four-arm setups fail from lost load support.",
+      "caveat": "Simulation only, with simulated gaze; the abstract does not report a human study or real eye-tracker noise, and most policies are said to be too slow for real-time closed-loop control."
+    },
+    {
+      "id": "2612.24428",
+      "why": "A testable theory of why robots elicit social behaviour that people hold back with humans, directly relevant to designing robots for children, older adults and different cultures.",
+      "key_idea": "The 'interactional gating' hypothesis: robots recruit the processes behind human social behaviour while lowering the conditions that normally suppress its expression, separating having a social capacity from expressing it.",
+      "evidence": "A synthesis of three decades of HRI findings, ending in four testable propositions and a research agenda; it notes these effects are not consistently reproduced by other technologies.",
+      "caveat": "Conceptual paper with no new experiment; the propositions still need controlled studies, and the abstract does not address cultural or age differences explicitly."
+    },
+    {
+      "id": "2612.23524",
+      "why": "It exposes a shortcut that likely affects any VLA fine-tuned on fixed-layout demonstrations, and fixes it without new human demos.",
+      "key_idea": "Policies memorize where targets usually sit; giving gripper-relative direction words plus a wrist-moving crop, and adding a few minutes of scripted contact-free robot motion, forces the policy to locate what it picks.",
+      "evidence": "Released SimVLA and VLA-Adapter-Pro solve 0 of 400 swapped-position episodes, with SimVLA replaying the training route in 90.8% of trials. Combined remedies reach 67.8% swap success on SimVLA (vs 0.4% and 12.0% for each alone) and 83.2% on fine-tuned pi0.5; on a Franka, location inputs raise hover grasping from 0.0% to 40.0%.",
+      "caveat": "Location words depend on one operator mark at task start; the real-robot result is a hover-grasp test, not full tasks, and most numbers are on LIBERO-Object."
+    },
+    {
+      "id": "2612.24575",
+      "why": "If you are adding tactile sensing, this tells you how it fails in practice and that a broken touch signal can be worse than none.",
+      "key_idea": "Evaluate visuo-tactile policies under realistic tactile faults (missing streams, saturation, stale frames, channel swaps) injected into the input without changing the physical task.",
+      "evidence": "14 faults across four dimensions, four vision-tactile models, eight tasks, 406 model-task-fault conditions. Faults reduce average success by 8.5-41.2% relative; two models fall below their no-tactile baselines; one model loses 43% on lifting but only 2% on insertion. Code is open-source.",
+      "caveat": "Faults are injected in software, so physical wear effects on contact itself are not modelled; the abstract does not say whether evaluation is in simulation or on hardware."
+    },
+    {
+      "id": "2612.24777",
+      "why": "Clearest statement today of the 'pixels for pre-training, semantics for post-training' recipe, with a real-robot low-data result.",
+      "key_idea": "Post-train a video model to regress future DINO latents in one pass and condition action denoising on its cached keys and values, discarding later transformer layers.",
+      "evidence": "With 30 demonstrations per task on real robots, SLAP outperforms pi0.5, especially under out-of-distribution perturbations; on LIBERO-Plus it matches Flex-pi (joint) while running over twice as fast and using 1/50 of the robot training data.",
+      "caveat": "The abstract does not give real-world success numbers or task count, and 'near-state-of-the-art' on LIBERO-Plus is a match, not a win."
+    }
+  ],
+  "summaries": {
+    "2612.23479": {
+      "problem": "In shared heavy-load tasks, both pausing and moving early can injure the human, and standard success rates do not capture this.",
+      "method": "A multi-arm physics benchmark across seven industrial workspaces where wearable eye gaze signals when to brace and which arms must wait.",
+      "why": "Gaze improved safe success for all eleven policies tested, a concrete argument for using human attention signals in co-manipulation."
+    },
+    "2612.24428": {
+      "problem": "HRI has many findings that robots elicit unusual social behaviour, but no account of why other technologies do not.",
+      "method": "Proposes an interactional gating hypothesis with four testable propositions separating social capacity from its expression.",
+      "why": "Gives social-robot designers a framework for predicting when a robot will draw out behaviour people suppress with humans."
+    },
+    "2612.23233": {
+      "problem": "Social robots are usually made humanlike, which is costly and reproduces stereotypes.",
+      "method": "HRX Theatre workshops where people move with machinelike wearable artefacts to discover relational roles before the design brief is fixed, plus a released motion-capture dataset.",
+      "why": "Offers a method to design interaction from a robot's own morphology; 31 of 34 participants came to partner with initially strange artefacts."
+    },
+    "2612.24003": {
+      "problem": "Vision struggles to capture natural human grasps because hands occlude the object.",
+      "method": "Everyday objects covered in textile tactile skins record pressure maps during human grasps, used as contact priors for retargeting to a robot hand.",
+      "why": "A way to collect natural human grasp data for handovers and imitation without constraining people."
+    },
+    "2612.24717": {
+      "problem": "It is unclear whether LLMs and VLMs follow implicit human preferences in everyday tasks like packing groceries.",
+      "method": "Compares GPT, Gemini and Claude packing sequences against human preferences across text, image and combined prompts.",
+      "why": "Models match global heuristics but fail at sequence boundaries and sometimes hallucinate items, so human oversight is still needed."
+    },
+    "2612.23524": {
+      "problem": "VLAs fine-tuned on fixed-layout demos memorize target locations and replay routes when objects move.",
+      "method": "Gripper-relative direction words plus a wrist crop, combined with 18 minutes of scripted contact-free robot motion.",
+      "why": "Raises swapped-position success from near zero to 67.8-83.2% without new human demonstrations."
+    },
+    "2612.24176": {
+      "problem": "Clean demonstrations do not tell a VLA which visual content to ignore, so it fails in clutter.",
+      "method": "Uses the action-loss gradient to find low-relevance regions, swaps their content from other scenes, perturbs lighting and requires the action to stay unchanged.",
+      "why": "Real-robot success with unseen table objects rose from 41.4% to 88.0% with no extra data or inference cost."
+    },
+    "2612.23995": {
+      "problem": "Large VLAs need server GPUs and tiny policies break under appearance changes.",
+      "method": "Self-distills clean views into corrupted copies with stratified variance penalties and action-chunk refinement.",
+      "why": "A 0.59M-parameter policy reaches 65.95% on LIBERO-Plus at 4.28 ms, suggesting robustness need not require billions of parameters."
+    },
+    "2612.23888": {
+      "problem": "Sim-to-real usually needs task-specific domain randomization for every new policy.",
+      "method": "Distills simulation randomizations into a task-agnostic invariant visual encoder with self-supervision, then trains policies on nominal sim only.",
+      "why": "Nearly doubles zero-shot real success over standard pretrained encoders (0.61 vs 0.30 dexterous, 0.65 vs 0.32 gripper)."
+    },
+    "2612.23883": {
+      "problem": "Joint training for control and visual robustness interferes, hurting performance in the original environment.",
+      "method": "First learns a control representation with weak augmentation, then aligns strongly augmented inputs to it offline.",
+      "why": "A simple recipe to keep nominal performance while adding robustness in visual RL."
+    },
+    "2612.23828": {
+      "problem": "World action models must run a large video backbone at deployment, which is slow.",
+      "method": "Uses the world model only as a training-time teacher, with an auxiliary appearance branch so the action model learns manipulation-relevant changes.",
+      "why": "Cuts reported latency from 148.5 to 79.6 ms at similar benchmark success."
+    },
+    "2612.24777": {
+      "problem": "Pixel prediction makes world action models sensitive to lighting and appearance at post-training.",
+      "method": "Post-trains a video model to predict future semantic latents in one pass and conditions action denoising on cached keys and values.",
+      "why": "Beats pi0.5 on real tasks with 30 demos each and matches a strong WAM with 1/50 of the robot data at twice the speed."
+    },
+    "2612.23913": {
+      "problem": "WAMs are costly to train and slow because they synthesize future video.",
+      "method": "Trains a roughly 1M-parameter query gateway into a frozen video generator and an action expert that reads its latent states.",
+      "why": "81.0% real-world average success vs 54.5% for the best baseline, with up to 5x lower action-chunk latency."
+    },
+    "2612.24271": {
+      "problem": "Aligning policies to future pixels or static features still carries background information irrelevant to action.",
+      "method": "Aligns action queries with latent action targets that encode semantic and geometric transitions.",
+      "why": "Reaches 83.7% on LIBERO-Plus, improving 9.7% over its baseline under distribution shift."
+    },
+    "2612.24998": {
+      "problem": "For dexterous hands, pixels reveal actions only indirectly, so WAMs struggle to link video and joint commands.",
+      "method": "Jointly predicts video, 3D hand-object point flow, hand topology and actions, linked by projection, local motion and forward kinematics.",
+      "why": "Gains of 16.7 points real-world over the strongest baseline on six dexterous tasks."
+    },
+    "2612.24268": {
+      "problem": "Fixed action-chunk lengths decide poorly when the robot should look again.",
+      "method": "Uses the ratio of attention on observed vs imagined tokens, already computed at inference, to adapt each chunk's execution horizon.",
+      "why": "Training-free; real-robot success rose from 37 to 51 of 60 trials."
+    },
+    "2612.24939": {
+      "problem": "Trial and error on a real robot is costly and sometimes irreversible.",
+      "method": "Reconstructs the scene into a physics sandbox where the robot rehearses programs against a formal task specification before acting.",
+      "why": "75% vs 40% long-horizon success and 68.3% vs 11.7% safe success on ManiGuard, all in simulation."
+    },
+    "2612.24235": {
+      "problem": "Even with good plans, imprecise action proposals cause irreversible failures.",
+      "method": "A VLM inspects each proposed end-effector trajectory before execution, guided by a self-evolving stage-structured skill tree.",
+      "why": "Improves frozen pi0.5 on RoboTwin Hard by 17.4 points and transfers to a physical Franka."
+    },
+    "2612.24607": {
+      "problem": "Frontier VLMs take seconds per check, too slow to monitor fast closed-loop execution.",
+      "method": "A 4B judge trained on 2.8M completion queries and 50K labelled failure events answers 'done?' and 'gone wrong?' at 29.0 ms.",
+      "why": "Gives agentic stacks a fast monitor; weights and failure dataset are to be released."
+    },
+    "2612.24820": {
+      "problem": "Failure monitors for frozen VLAs drift or raise false alarms on unseen tasks.",
+      "method": "A self-resetting sequential change-point detector over action chunks trained with only episode-level labels.",
+      "why": "Earlier, more stable failure alarms let a higher-level agent take over in time."
+    },
+    "2612.23648": {
+      "problem": "Whole-program repair of code policies breaks working behaviour and verification dominates iteration time.",
+      "method": "Patches only the responsible action and tests only that action plus a risk-guided subset of past successes.",
+      "why": "Cuts iteration time by 12.0-58.1% across nine settings, which matters when verification costs robot time."
+    },
+    "2612.23704": {
+      "problem": "Multi-robot plans break on small physical disturbances and LLM planners over-react with global replanning.",
+      "method": "Bounds the impact of a confirmed breakpoint on the plan dependency graph and lets an LLM patch only within that scope under a verifier.",
+      "why": "Highest overall success with 2.9-6.0x fewer LLM calls and fewer physical violations."
+    },
+    "2612.24575": {
+      "problem": "Visuo-tactile models are evaluated with ideal sensors though real tactile sensors fail silently.",
+      "method": "A benchmark of 14 tactile faults across availability, fidelity, timing and consistency, tested in closed loop.",
+      "why": "Faulty touch can drop performance below a no-touch baseline, so fault testing belongs in tactile integration."
+    },
+    "2612.23745": {
+      "problem": "Corrupted depth in the real world can cause unrecoverable locomotion failures.",
+      "method": "Estimates and masks untrustworthy visual regions and fuses only trusted vision with proprioception.",
+      "why": "Robust parkour on a real wheeled quadruped across visual degradation levels."
+    },
+    "2612.23979": {
+      "problem": "Imitation learning does not supervise which sensor is informative at each moment.",
+      "method": "Extracts per-window sensor utility by masking sensors under a frozen teacher, then uses it to modulate features and attention.",
+      "why": "22.5-point gain over Diffusion Policy on real dual-arm tasks."
+    },
+    "2612.24864": {
+      "problem": "VLAs struggle with contact-rich tasks and adding force sensors costs money and hardware.",
+      "method": "Predicts motion with the VLA and the contact offset with a residual from external joint torque estimated from motor effort.",
+      "why": "Doubles pi0.5 success on four real contact tasks (40% to 85%) without force sensors."
+    },
+    "2612.23708": {
+      "problem": "On a walking humanoid, most event-camera events come from its own motion, hiding people and objects that move.",
+      "method": "Uses proprioception to explain self-caused events and learns only the residual for independently moving objects.",
+      "why": "Cuts false moving-object detections sixfold on a physical humanoid, useful for detecting people nearby."
+    },
+    "2612.24579": {
+      "problem": "Memory-dependent tasks present identical views that require different actions.",
+      "method": "A frozen encoder writes history into a compact cache that modulates the policy's own visual tokens.",
+      "why": "Raises X-VLA from 20.0% to 72.5% on real memory tasks with 0.3% extra trainable parameters."
+    },
+    "2612.24836": {
+      "problem": "Agents passing memory to a policy via language lose fine visual details.",
+      "method": "A VLM agent writes working memory directly into a world action model's key-value cache.",
+      "why": "Connects high-level reasoning to execution without lossy instructions; 95.8% on RMBench."
+    },
+    "2612.23105": {
+      "problem": "It is unclear what a VLM planner should tell a VLA.",
+      "method": "Controlled study varying one kind of context at a time across six VLA families and three benchmarks.",
+      "why": "Only unobservable, action-relevant information helps, and training must match the context given at deployment."
+    },
+    "2612.23203": {
+      "problem": "Embodied benchmarks use static worlds where tasks are solvable in isolation.",
+      "method": "A days-long household simulator with human routines, testing memory, dynamic adaptation and time-conditioned action.",
+      "why": "Closer to what a home robot living alongside people must handle."
+    },
+    "2612.24829": {
+      "problem": "OOD detectors raise alarms on any deviation, including harmless ones.",
+      "method": "A VLM offline picks observation variables tied to each hazard, then conformally calibrated kNN detectors monitor only those.",
+      "why": "Fewer unnecessary interventions with a statistical bound on false alarms."
+    },
+    "2612.23382": {
+      "problem": "Contact-rich manipulation needs detailed object geometry and collision fields with low latency.",
+      "method": "A 12M-parameter network jointly estimates stereo depth, detection and segmentation, fused into an instance-labelled TSDF with task-conditioned ESDFs.",
+      "why": "9.73 ms from stereo images to collision field on a real robot, and mapping 3.6x faster than nvblox."
+    },
+    "2612.23926": {
+      "problem": "Relocalization breaks across seasons, lighting and layout changes, fragmenting multi-session maps.",
+      "method": "Uses a fine-tuned geometric foundation model for cross-session registration, verified over time against odometry and the map.",
+      "why": "96-99.5% relocalization over 1.5 km of indoor and outdoor routes on a quadruped."
+    },
+    "2612.24430": {
+      "problem": "AMCL reconverges slowly after power cycles in symmetric corridors.",
+      "method": "Computes pose from a wall-mounted QR code using depth and SVD plane fitting, then publishes it to /initialpose to reset AMCL.",
+      "why": "Drop-in for a ROS navigation stack; under 15 mm range error on a Raspberry Pi 4 in an airport deployment."
+    },
+    "2612.25144": {
+      "problem": "Visual reconstruction gives shape but not friction or mass, so simulated twins behave wrongly.",
+      "method": "A person pokes objects with a US$20 force probe while a phone records, and system identification fits physics parameters.",
+      "why": "Cuts motion prediction error on unseen pokes by 58-72% vs VLM-guessed physics, with sim-to-real rollouts on three robots."
+    },
+    "2612.23433": {
+      "problem": "Real-world RL suffers from long-horizon credit assignment and hard value estimation from raw images.",
+      "method": "A VLM provides verified subtask rewards and text state attributes fed only to the critic.",
+      "why": "Raises execution throughput by 2.64x on average across real contact-rich tasks."
+    },
+    "2612.23841": {
+      "problem": "Planned dexterous grasps mismatch actual contacts due to perception errors.",
+      "method": "Training-free optimization of wrist pose and finger joints from binary contact readings, repeated in closed loop.",
+      "why": "Raises success by 34.7-39.3 points over open-loop execution and transfers to a second hand without retuning."
+    },
+    "2612.23741": {
+      "problem": "Post-training a VLA on pooled demos makes it forget skills when following fine-grained language commands.",
+      "method": "Labels movements by verb type and uses a bandit to rebalance sampling across 15 action types during post-training.",
+      "why": "A language interface a human or LLM planner can use one movement at a time, validated on a physical Astribot S1."
+    },
+    "2612.25045": {
+      "problem": "Episode-level success hides the individual navigation decisions VLMs get wrong in the real world.",
+      "method": "A step-level benchmark of over 10K questions from real footage and simulators with traversability masks.",
+      "why": "Only six of sixteen VLMs beat image-blind baselines on real scenes, and decisions take 6 to 110 seconds."
+    }
+  }
+}
